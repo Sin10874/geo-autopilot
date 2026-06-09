@@ -1,0 +1,37 @@
+# ── 隐私：绝不提交（含真实登录 cookie / 个人数据）────────────────────────────
+# 浏览器克隆（含你的真实 Chrome cookie）—— 路径在 ~/.geo-chrome-clone，本就在仓库外，
+# 但若有人改成仓库内路径，这条兜底。
+.geo-chrome-clone/
+*-chrome-clone/
+
+# 你的真实配置（含 site_url 等；学员各自从 config.example.yaml 生成）
+config.yaml
+
+# ── 运行产物：每个用户自己生成，不进分享包 ───────────────────────────────────
+state/snapshots/*.jsonl
+state/snapshots/*.txt
+state/snapshots/*.log
+state/competitors.json
+state/frontier.json
+state/covered.json
+state/*.log
+drafts/*.draft.md
+findings/*.json
+findings/*.md
+geo-findings.json
+geo-report-*.json
+geo-run-*.log
+
+# ── 系统 / 依赖 ──────────────────────────────────────────────────────────────
+.DS_Store
+node_modules/
+__pycache__/
+*.pyc
+
+# 保留目录结构（空目录占位）
+!state/.gitkeep
+!state/snapshots/.gitkeep
+!drafts/.gitkeep
+!findings/.gitkeep
+geo-autopilot-share.zip
+*.zip

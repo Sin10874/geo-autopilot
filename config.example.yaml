@@ -1,0 +1,74 @@
+# =============================================================================
+# GEO Autopilot · config.example.yaml
+# 复制为 config.yaml，按自己的站填写。
+# run.sh 和 WORKFLOW.md 会读这份文件作为单一事实源。
+# 不要把 API key 写进这个文件 — 用 shell 环境变量注入（见 auth_env）。
+# =============================================================================
+
+# ── 目标站（填你自己的，下面是占位符）─────────────────────────────────────────
+site_url: https://YOUR-SITE.com         # 目标站根 URL（无尾斜杠）
+site_name: YourSite                     # 站点品牌名（脚本据此判「AI 有没有点名你」）
+category: "what your product does, in English"  # 英文品类描述，供 AI 查询用
+product_type: tool                      # tool | ecommerce | content（影响 rubric 阈值）
+
+# 竞品冷启动种子（2 条即可；之后从 AI 引用里自动长出更多）。填你已知的直接竞品。
+competitor_seeds:
+  - competitor-a.com
+  - competitor-b.com
+
+# ── 种子问题（竞品自动发现 + 白地侦测的起点）────────────────────────────────
+# 5–10 条英文，覆盖：核心工具型 / 对比型「X alternatives」/ 场景 how-to / 品牌消歧。
+# 用你的潜在用户真会问 AI 的话，含商业意图词（best / free / for X）。
+seed_questions:
+  - best free <your tool category> online
+  - <your category> for <use case>
+  - <a competitor> alternatives
+  - how to <core job your tool does>
+  - best <your category> for <audience>
+
+# ── 品类专属词（可选，留空也能跑）──────────────────────────────────────────────
+# 给 gate-check 的 S2 信息增益 / S6 引用诱饵检测补充【你品类特有的机制/数据词】。
+# 留空则只用通用模式（数字/%/「unlike」/引用标记）。例：
+#   随机工具 → [algorithm, entropy, distribution, Fisher-Yates, seed]
+#   CRM     → [pipeline, automation, integration, API, webhook]
+#   护肤电商 → [concentration, pH, clinical, dermatologist, ingredient]
+domain_terms: []
+
+# ───────────────────────────────────────────────────────────────────────────────
+# 【填写样例·RandomHub】（仅参考，别原样用）：
+#   site_url: https://randomhub.io
+#   site_name: RandomHub
+#   category: "random number, name, password and other random generators"
+#   competitor_seeds: [random.org, randomwordgenerator.com]
+#   seed_questions: [best free random number generator online,
+#                    best random name picker for raffle, random.org alternatives, ...]
+#   domain_terms: [algorithm, entropy, distribution, Fisher-Yates, seed, crypto]
+# ───────────────────────────────────────────────────────────────────────────────
+
+# ── 监测：四引擎全走 agent-browser 抓真实 UI（全免费，详见 engines.md）──────
+# 不调任何 API，复用本机【真实已登录】的 Chrome profile。无需新建 profile。
+# 值必须是真实 Chrome profile 名（跑 `agent-browser --profile __probe__ open about:blank` 看可用名单）或目录路径。
+browser_profile: Default                # 真实 Chrome profile 名（已登录四引擎的那个，通常 Default）
+engines:                                # 要监测的引擎（四个全开 = 最理想方案）
+  - perplexity
+  - chatgpt
+  - gemini
+  - claude
+runs_per_question: 3                    # 每问题每引擎跑几次取并集（降噪，建议 3）
+discovery_top_n: 5                      # 每轮从 frontier 取几条问题跑
+
+# ── 校验阈值（按自己品类赢家校准，不要照搬示例值）────────────────────────────
+rubric_pass_score: 24                   # 满分 33，工具站建议 ≥24
+min_body_chars: 1500                    # 核心工具页正文字数下限（剥标签后）
+
+# ── 引擎（run.sh 读这里；也可用 ENGINE= 环境变量覆盖）──────────────────────
+default_engine: claude                  # claude | codex | hermes | openclaw
+
+# ── 生产铁律（不建议改）─────────────────────────────────────────────────────
+drafts_dir: ./drafts                    # 草稿落地目录
+state_dir: ./state                      # 账本目录
+findings_dir: ./findings                # 分析产物目录
+git_branch_prefix: "geo-fix/"          # 草稿 commit 隔离分支前缀
+
+# ── 通知（可选）──────────────────────────────────────────────────────────────
+notify_webhook: ""                      # 飞书/Slack incoming webhook；留空则只落本地
